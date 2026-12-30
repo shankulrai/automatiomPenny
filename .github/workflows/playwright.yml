@@ -30,8 +30,8 @@ jobs:
       - run: npm ci
       - run: npm run validate
         env:
-          BASE_URL: ${{ vars.BASE_URL }}
-          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          BASE_URL: ${{ vars.BASE_URL || 'https://www.jcpenney.com' }}
+          API_BASE_URL: ${{ vars.API_BASE_URL || 'https://jsonplaceholder.typicode.com' }}
 
   test:
     name: Tests (shard ${{ matrix.shard }}/4)
@@ -45,8 +45,8 @@ jobs:
     env:
       CI: 'true'
       TEST_ENV: ${{ inputs.test_env || 'qa' }}
-      BASE_URL: ${{ vars.BASE_URL }}
-      API_BASE_URL: ${{ vars.API_BASE_URL }}
+      BASE_URL: ${{ vars.BASE_URL || 'https://www.jcpenney.com' }}
+      API_BASE_URL: ${{ vars.API_BASE_URL || 'https://jsonplaceholder.typicode.com' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
