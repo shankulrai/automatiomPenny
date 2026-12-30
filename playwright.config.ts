@@ -1,4 +1,4 @@
-import { defineConfig } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
 import { env } from './src/config/env';
 import { Timeouts } from './src/config/timeouts';
 
@@ -36,5 +36,22 @@ export default defineConfig({
       name: 'api',
       testDir: './tests/api',
     },
+    // Live third-party site: run locally only, in a visible browser, with little traffic.
+    ...(env.CI
+      ? []
+      : [
+          {
+            name: 'jcpenney',
+            testDir: './tests/jcpenney',
+            workers: 2,
+            use: {
+              ...devices['Desktop Chrome'],
+              testIdAttribute: 'data-automation-id',
+              // Recording these heavy pages causes timeouts. To debug, add `--trace on`.
+              trace: 'off' as const,
+              video: 'off' as const,
+            },
+          },
+        ]),
   ],
 });

@@ -26,7 +26,9 @@ npm run report                  # open the HTML report
 │   ├── api/               # ApiClient, schemas/ (Zod contracts), services/ (per resource)
 │   ├── fixtures/          # Custom Playwright fixtures — the single import for tests
 │   └── utils/             # Logger, DataFactory
+├── test-cases/            # Manual BDD test cases (*.feature)
 ├── tests/
+│   ├── jcpenney/          # UI specs (*.spec.ts)
 │   └── api/               # API specs (*.api.spec.ts)
 ├── playwright.config.ts
 └── .github/workflows/     # CI: lint + typecheck gate, then 4-way sharded tests
@@ -38,12 +40,15 @@ npm run report                  # open the HTML report
 | ------------------------- | ----------------------------------------- |
 | `npm test`                | Run every project                         |
 | `npm run test:api`        | API tests only                            |
+| `npm run test:jcpenney`   | JCPenney tests (live site, local only)    |
 | `npm run test:smoke`      | Tests tagged `@smoke`                     |
 | `npm run test:regression` | Tests tagged `@regression`                |
 | `npm run test:qa`         | Run against `environments/qa.env`         |
 | `npm run test:debug`      | Playwright Inspector                      |
 | `npm run validate`        | Typecheck + lint + format check (CI gate) |
 | `npm run clean`           | Remove reports and results                |
+
+Run one module: `npx playwright test --project=jcpenney search`.
 
 ## Configuration
 
@@ -96,6 +101,12 @@ npm run report                  # open the HTML report
 
 - `pre-commit` runs ESLint and Prettier on staged files (lint-staged).
 - `pre-push` runs `tsc --noEmit`.
+
+## QA workflow with Claude
+
+Run `/qa-workflow` in Claude Code. It asks which module or area to cover, explores the site, writes manual BDD cases in `test-cases/<site>/<module>.feature`, automates them, runs the suite, opens a PR and reviews it. You can also pass the module directly: `/qa-workflow Product details`.
+
+The JCPenney tests run against the live site in a visible browser because it refuses headless Chromium. They are left out of CI. Trace and video are off for them because recording these heavy pages causes timeouts; add `--trace on` to debug a failure.
 
 ## Adding a page
 
