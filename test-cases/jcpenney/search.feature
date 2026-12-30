@@ -60,7 +60,7 @@ Feature: Product search
     Given I have searched for "towels"
     When I click "Next"
     Then page 2 of the results is displayed
-    And its products differ from the products on page 1
+    And its first product differs from the first product on page 1
 
   @smoke @automated
   Scenario: JCP-SEARCH-009 Open a product from the results
@@ -68,7 +68,8 @@ Feature: Product search
     When I open the first product
     Then the product page shows the same product name
 
-  # Today: 96 unrelated products (mostly arcade games) are listed with no "no results" message.
+  # Today: 96 unrelated products (mostly arcade games) are listed as normal results. The site has a
+  # "Sorry, no products were found matching" page, but this term does not trigger it.
   @regression @manual @needs-clarification
   Scenario: JCP-SEARCH-010 Search for a term that matches nothing
     When I search for "zzqxjkvwpp"

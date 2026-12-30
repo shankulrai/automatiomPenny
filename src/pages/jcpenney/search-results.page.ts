@@ -20,8 +20,10 @@ export class JcpSearchResultsPage extends JcpBasePage {
   constructor(page: Page) {
     super(page);
     this.heading = page.getByTestId('headerTag');
-    this.productTitles = page.getByTestId('product-title');
-    this.productPrices = page.getByTestId('product-price');
+    // Scoped to the results: the "no products were found" page also lists recommended products.
+    const results = page.getByTestId('gallery-product-list');
+    this.productTitles = results.getByTestId('product-title');
+    this.productPrices = results.getByTestId('product-price');
     this.resultCount = page.getByTestId('wrapper').getByText(/^[\d,]+ results?$/i);
     this.sortDropdown = page.getByTestId('sortDropdown-desktop-container');
     this.filters = page.getByTestId('filterAccordian-filterpanel');
@@ -61,9 +63,9 @@ export class JcpSearchResultsPage extends JcpBasePage {
 
   public async openFirstProduct(): Promise<string> {
     return this.step('Open the first product', async () => {
-      const name = await this.productTitles.first().innerText();
+      const name = await this.firstProductName();
       await this.productTitles.first().click();
-      return name.trim();
+      return name;
     });
   }
 
@@ -71,8 +73,8 @@ export class JcpSearchResultsPage extends JcpBasePage {
     return this.toNumber(await this.resultCount.innerText());
   }
 
-  public async productNames(): Promise<string[]> {
-    return this.productTitles.allInnerTexts();
+  public async firstProductName(): Promise<string> {
+    return (await this.productTitles.first().innerText()).trim();
   }
 
   public async expectResultsFor(term: string): Promise<void> {
@@ -97,13 +99,8 @@ export class JcpSearchResultsPage extends JcpBasePage {
     await expect(this.page).toHaveURL(new RegExp(`[?&]page=${pageNumber}(&|$)`));
   }
 
-  public async expectProductsToDifferFrom(previous: string[]): Promise<void> {
-    await expect
-      .poll(async () => {
-        const current = await this.productNames();
-        return current.length > 0 && current.join('|') !== previous.join('|');
-      })
-      .toBe(true);
+  public async expectFirstProductNotToBe(name: string): Promise<void> {
+    await expect(this.productTitles.first()).not.toHaveText(name);
   }
 
   /** First amount on each card: the current price, or the low end of a price range. */

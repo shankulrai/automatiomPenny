@@ -95,11 +95,11 @@ test.describe('JCPenney search results', { tag: '@search' }, () => {
     'JCP-SEARCH-008 go to the next page of results',
     { tag: '@regression' },
     async ({ jcpSearchResultsPage }) => {
-      const firstPageProducts = await jcpSearchResultsPage.productNames();
+      const firstProduct = await jcpSearchResultsPage.firstProductName();
       await jcpSearchResultsPage.goToNextPage();
 
       await jcpSearchResultsPage.expectPageNumber(2);
-      await jcpSearchResultsPage.expectProductsToDifferFrom(firstPageProducts);
+      await jcpSearchResultsPage.expectFirstProductNotToBe(firstProduct);
     },
   );
 
